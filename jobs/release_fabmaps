@@ -456,10 +456,10 @@ SELECT
 
   round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 2) as ch_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b), 2) as ch_naturallyaccessible_km_connected,
-  coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pctconnected,
+  coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pct_connected,
   round(((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch)), 2) as ch_spawningrearing_km_total,
   round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b)), 2) as ch_spawningrearing_km_connected,
-  coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_km_connected,
+  coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_pct_connected,
 
   -- cm
   coalesce(c.cm_naturallyaccessible_barriers_dam,0) as cm_naturallyaccessible_nbarriers_dam,
@@ -492,14 +492,14 @@ SELECT
   coalesce(c.co_spawningrearing_barriers_railway,0) as co_spawningrearing_nbarriers_railway,
   coalesce(c.co_spawningrearing_barriers_demographicroad,0) as co_spawningrearing_nbarriers_demographicroad,
   coalesce(c.co_spawningrearing_barriers_resourceroad,0) as co_spawningrearing_nbarriers_resourceroad,
-  coalesce(c.co_spawningrearing_barriers_trail,  0) as co_spawningrearinng_barriers_trail,
+  coalesce(c.co_spawningrearing_barriers_trail,0) as co_spawningrearing_nbarriers_trail,
 
   round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 2) as co_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b), 2) as co_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0)),2),0) as co_naturallyaccessible_pct_connected,
   round(((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co)), 2) as co_spawningrearing_km_total,
   round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b)), 2) as co_spawningrearing_km_connected,
-  coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_pk), 0)),2),0) as co_spawningrearing_pct_connected,
+  coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co), 0)),2),0) as co_spawningrearing_pct_connected,
 
   -- pk
   coalesce(c.pk_naturallyaccessible_barriers_dam,0) as pk_naturallyaccessible_nbarriers_dam,
@@ -699,10 +699,10 @@ SELECT
 
   round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 2) as ch_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b), 2) as ch_naturallyaccessible_km_connected,
-  coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pctconnected,
+  coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pct_connected,
   round(((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch)), 2) as ch_spawningrearing_km_total,
   round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b)), 2) as ch_spawningrearing_km_connected,
-  coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_km_connected,
+  coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_pct_connected,
 
   -- cm
   coalesce(c.cm_naturallyaccessible_barriers_dam,0) as cm_naturallyaccessible_nbarriers_dam,
@@ -735,14 +735,14 @@ SELECT
   coalesce(c.co_spawningrearing_barriers_railway,0) as co_spawningrearing_nbarriers_railway,
   coalesce(c.co_spawningrearing_barriers_demographicroad,0) as co_spawningrearing_nbarriers_demographicroad,
   coalesce(c.co_spawningrearing_barriers_resourceroad,0) as co_spawningrearing_nbarriers_resourceroad,
-  coalesce(c.co_spawningrearing_barriers_trail,  0) as co_spawningrearinng_barriers_trail,
+  coalesce(c.co_spawningrearing_barriers_trail,0) as co_spawningrearing_nbarriers_trail,
 
   round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 2) as co_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b), 2) as co_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0)),2),0) as co_naturallyaccessible_pct_connected,
   round(((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co)), 2) as co_spawningrearing_km_total,
   round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b)), 2) as co_spawningrearing_km_connected,
-  coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_pk), 0)),2),0) as co_spawningrearing_pct_connected,
+  coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co), 0)),2),0) as co_spawningrearing_pct_connected,
 
   -- pk
   coalesce(c.pk_naturallyaccessible_barriers_dam,0) as pk_naturallyaccessible_nbarriers_dam,
