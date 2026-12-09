@@ -427,6 +427,7 @@ ogr2ogr \
 
 -- crossings located on modelled/known habitat: match each crossing to the stream segment
 -- starting at the crossing (crossings break the streams)
+-- natural accessibility comes from crossings_vw, as in aw_crossing_summary
 crossings_habitat AS
 (
   select distinct on (c.aggregated_crossings_id)
@@ -441,9 +442,15 @@ crossings_habitat AS
     greatest(s.spawning_co, s.rearing_co) > 0 as habitat_co,
     s.spawning_pk > 0 as habitat_pk,
     greatest(s.spawning_sk, s.rearing_sk) > 0 as habitat_sk,
-    greatest(s.spawning_st, s.rearing_st) > 0 as habitat_st
+    greatest(s.spawning_st, s.rearing_st) > 0 as habitat_st,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_ch,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_cm,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_co,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_pk,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_sk,
+    c.barriers_st_dnstr = '' as access_st
   from bcfishpass.crossings_vw c
-  inner join bcfishpass.streams_vw s
+  left outer join bcfishpass.streams_vw s
     on c.blue_line_key = s.blue_line_key
     and abs(s.downstream_route_measure - c.downstream_route_measure) < 1
   order by c.aggregated_crossings_id, abs(s.downstream_route_measure - c.downstream_route_measure)
@@ -456,26 +463,44 @@ habitat_counts AS
     count(*) filter (where c.habitat_ch and c.barrier_status in ('BARRIER', 'POTENTIAL')) as ch_nbarriers_onhabitat,
     count(*) filter (where c.habitat_ch and c.modelled_crossing_id is not null) as ch_nmodelled_onhabitat,
     count(*) filter (where c.habitat_ch and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as ch_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_ch and c.barrier_status in ('BARRIER', 'POTENTIAL')) as ch_nbarriers_accessible,
+    count(*) filter (where c.access_ch and c.modelled_crossing_id is not null) as ch_nmodelled_accessible,
+    count(*) filter (where c.access_ch and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as ch_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_cm and c.barrier_status in ('BARRIER', 'POTENTIAL')) as cm_nbarriers_onhabitat,
     count(*) filter (where c.habitat_cm and c.modelled_crossing_id is not null) as cm_nmodelled_onhabitat,
     count(*) filter (where c.habitat_cm and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as cm_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_cm and c.barrier_status in ('BARRIER', 'POTENTIAL')) as cm_nbarriers_accessible,
+    count(*) filter (where c.access_cm and c.modelled_crossing_id is not null) as cm_nmodelled_accessible,
+    count(*) filter (where c.access_cm and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as cm_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_co and c.barrier_status in ('BARRIER', 'POTENTIAL')) as co_nbarriers_onhabitat,
     count(*) filter (where c.habitat_co and c.modelled_crossing_id is not null) as co_nmodelled_onhabitat,
     count(*) filter (where c.habitat_co and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as co_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_co and c.barrier_status in ('BARRIER', 'POTENTIAL')) as co_nbarriers_accessible,
+    count(*) filter (where c.access_co and c.modelled_crossing_id is not null) as co_nmodelled_accessible,
+    count(*) filter (where c.access_co and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as co_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_pk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as pk_nbarriers_onhabitat,
     count(*) filter (where c.habitat_pk and c.modelled_crossing_id is not null) as pk_nmodelled_onhabitat,
     count(*) filter (where c.habitat_pk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as pk_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_pk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as pk_nbarriers_accessible,
+    count(*) filter (where c.access_pk and c.modelled_crossing_id is not null) as pk_nmodelled_accessible,
+    count(*) filter (where c.access_pk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as pk_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_sk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as sk_nbarriers_onhabitat,
     count(*) filter (where c.habitat_sk and c.modelled_crossing_id is not null) as sk_nmodelled_onhabitat,
     count(*) filter (where c.habitat_sk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as sk_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_sk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as sk_nbarriers_accessible,
+    count(*) filter (where c.access_sk and c.modelled_crossing_id is not null) as sk_nmodelled_accessible,
+    count(*) filter (where c.access_sk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as sk_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_st and c.barrier_status in ('BARRIER', 'POTENTIAL')) as st_nbarriers_onhabitat,
     count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null) as st_nmodelled_onhabitat,
-    count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_onhabitat_assessed
+    count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_st and c.barrier_status in ('BARRIER', 'POTENTIAL')) as st_nbarriers_accessible,
+    count(*) filter (where c.access_st and c.modelled_crossing_id is not null) as st_nmodelled_accessible,
+    count(*) filter (where c.access_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_accessible_assessed
   from crossings_habitat c
   inner join whse_basemapping.fwa_assessment_watersheds_streams_lut aw on c.linear_feature_id = aw.linear_feature_id
   group by aw.assmnt_watershed_id
@@ -537,6 +562,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 2) as ch_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b), 2) as ch_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pct_connected,
+  round(coalesce(h.ch_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0), 3) as ch_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch) / nullif(b.length_total, 0), 4) as ch_naturallyaccessible_pct_of_total,
+  coalesce(h.ch_nmodelled_accessible, 0) as ch_naturallyaccessible_nmodelled,
+  coalesce(h.ch_nmodelled_accessible_assessed, 0) as ch_naturallyaccessible_nmodelled_assessed,
+  round(h.ch_nmodelled_accessible_assessed::numeric / nullif(h.ch_nmodelled_accessible, 0), 2) as ch_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch)), 2) as ch_spawningrearing_km_total,
   round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b)), 2) as ch_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_pct_connected,
@@ -562,6 +592,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 2) as cm_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_cm_access_b + b.length_naturallyaccessible_model_cm_access_b), 2) as cm_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_cm_access_b + b.length_naturallyaccessible_model_cm_access_b) / nullif((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 0)),2),0) as cm_naturallyaccessible_pct_connected,
+  round(coalesce(h.cm_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 0), 3) as cm_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm) / nullif(b.length_total, 0), 4) as cm_naturallyaccessible_pct_of_total,
+  coalesce(h.cm_nmodelled_accessible, 0) as cm_naturallyaccessible_nmodelled,
+  coalesce(h.cm_nmodelled_accessible_assessed, 0) as cm_naturallyaccessible_nmodelled_assessed,
+  round(h.cm_nmodelled_accessible_assessed::numeric / nullif(h.cm_nmodelled_accessible, 0), 2) as cm_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_cm + length_spawningrearing_model_cm)), 2) as cm_spawningrearing_km_total,
   round(((length_spawningrearing_model_cm_access_b + length_spawningrearing_obsrvd_cm_access_b)), 2) as cm_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_cm_access_b + length_spawningrearing_obsrvd_cm_access_b) / nullif((length_spawningrearing_obsrvd_cm + length_spawningrearing_model_cm), 0)),2),0) as cm_spawningrearing_pct_connected,
@@ -587,6 +622,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 2) as co_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b), 2) as co_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0)),2),0) as co_naturallyaccessible_pct_connected,
+  round(coalesce(h.co_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0), 3) as co_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co) / nullif(b.length_total, 0), 4) as co_naturallyaccessible_pct_of_total,
+  coalesce(h.co_nmodelled_accessible, 0) as co_naturallyaccessible_nmodelled,
+  coalesce(h.co_nmodelled_accessible_assessed, 0) as co_naturallyaccessible_nmodelled_assessed,
+  round(h.co_nmodelled_accessible_assessed::numeric / nullif(h.co_nmodelled_accessible, 0), 2) as co_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co)), 2) as co_spawningrearing_km_total,
   round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b)), 2) as co_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co), 0)),2),0) as co_spawningrearing_pct_connected,
@@ -612,6 +652,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 2) as pk_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_pk_access_b + b.length_naturallyaccessible_model_pk_access_b), 2) as pk_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_pk_access_b + b.length_naturallyaccessible_model_pk_access_b) / nullif((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 0)),2),0) as pk_naturallyaccessible_pct_connected,
+  round(coalesce(h.pk_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 0), 3) as pk_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk) / nullif(b.length_total, 0), 4) as pk_naturallyaccessible_pct_of_total,
+  coalesce(h.pk_nmodelled_accessible, 0) as pk_naturallyaccessible_nmodelled,
+  coalesce(h.pk_nmodelled_accessible_assessed, 0) as pk_naturallyaccessible_nmodelled_assessed,
+  round(h.pk_nmodelled_accessible_assessed::numeric / nullif(h.pk_nmodelled_accessible, 0), 2) as pk_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_pk + length_spawningrearing_model_pk)), 2) as pk_spawningrearing_km_total,
   round(((length_spawningrearing_model_pk_access_b + length_spawningrearing_obsrvd_pk_access_b)), 2) as pk_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_pk_access_b + length_spawningrearing_obsrvd_pk_access_b) / nullif((length_spawningrearing_obsrvd_pk + length_spawningrearing_model_pk), 0)),2),0) as pk_spawningrearing_pct_connected,
@@ -637,6 +682,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 2) as sk_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_sk_access_b + b.length_naturallyaccessible_model_sk_access_b), 2) as sk_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_sk_access_b + b.length_naturallyaccessible_model_sk_access_b) / nullif((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 0)),2),0) as sk_naturallyaccessible_pct_connected,
+  round(coalesce(h.sk_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 0), 3) as sk_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk) / nullif(b.length_total, 0), 4) as sk_naturallyaccessible_pct_of_total,
+  coalesce(h.sk_nmodelled_accessible, 0) as sk_naturallyaccessible_nmodelled,
+  coalesce(h.sk_nmodelled_accessible_assessed, 0) as sk_naturallyaccessible_nmodelled_assessed,
+  round(h.sk_nmodelled_accessible_assessed::numeric / nullif(h.sk_nmodelled_accessible, 0), 2) as sk_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_sk + length_spawningrearing_model_sk)), 2) as sk_spawningrearing_km_total,
   round(((length_spawningrearing_model_sk_access_b + length_spawningrearing_obsrvd_sk_access_b)), 2) as sk_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_sk_access_b + length_spawningrearing_obsrvd_sk_access_b) / nullif((length_spawningrearing_obsrvd_sk + length_spawningrearing_model_sk), 0)),2),0) as sk_spawningrearing_pct_connected,
@@ -662,6 +712,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 2) as st_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_st_access_b + b.length_naturallyaccessible_model_st_access_b), 2) as st_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_st_access_b + b.length_naturallyaccessible_model_st_access_b) / nullif((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 0)),2),0) as st_naturallyaccessible_pct_connected,
+  round(coalesce(h.st_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 0), 3) as st_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st) / nullif(b.length_total, 0), 4) as st_naturallyaccessible_pct_of_total,
+  coalesce(h.st_nmodelled_accessible, 0) as st_naturallyaccessible_nmodelled,
+  coalesce(h.st_nmodelled_accessible_assessed, 0) as st_naturallyaccessible_nmodelled_assessed,
+  round(h.st_nmodelled_accessible_assessed::numeric / nullif(h.st_nmodelled_accessible, 0), 2) as st_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_st + length_spawningrearing_model_st)), 2) as st_spawningrearing_km_total,
   round(((length_spawningrearing_model_st_access_b + length_spawningrearing_obsrvd_st_access_b)), 2) as st_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_st_access_b + length_spawningrearing_obsrvd_st_access_b) / nullif((length_spawningrearing_obsrvd_st + length_spawningrearing_model_st), 0)),2),0) as st_spawningrearing_pct_connected,
@@ -784,6 +839,7 @@ ogr2ogr \
 
 -- crossings located on modelled/known habitat: match each crossing to the stream segment
 -- starting at the crossing (crossings break the streams)
+-- natural accessibility comes from crossings_vw, as in aw_crossing_summary
 crossings_habitat AS
 (
   select distinct on (c.aggregated_crossings_id)
@@ -798,9 +854,15 @@ crossings_habitat AS
     greatest(s.spawning_co, s.rearing_co) > 0 as habitat_co,
     s.spawning_pk > 0 as habitat_pk,
     greatest(s.spawning_sk, s.rearing_sk) > 0 as habitat_sk,
-    greatest(s.spawning_st, s.rearing_st) > 0 as habitat_st
+    greatest(s.spawning_st, s.rearing_st) > 0 as habitat_st,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_ch,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_cm,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_co,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_pk,
+    c.barriers_ch_cm_co_pk_sk_dnstr = '' as access_sk,
+    c.barriers_st_dnstr = '' as access_st
   from bcfishpass.crossings_vw c
-  inner join bcfishpass.streams_vw s
+  left outer join bcfishpass.streams_vw s
     on c.blue_line_key = s.blue_line_key
     and abs(s.downstream_route_measure - c.downstream_route_measure) < 1
   order by c.aggregated_crossings_id, abs(s.downstream_route_measure - c.downstream_route_measure)
@@ -813,26 +875,44 @@ habitat_counts AS
     count(*) filter (where c.habitat_ch and c.barrier_status in ('BARRIER', 'POTENTIAL')) as ch_nbarriers_onhabitat,
     count(*) filter (where c.habitat_ch and c.modelled_crossing_id is not null) as ch_nmodelled_onhabitat,
     count(*) filter (where c.habitat_ch and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as ch_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_ch and c.barrier_status in ('BARRIER', 'POTENTIAL')) as ch_nbarriers_accessible,
+    count(*) filter (where c.access_ch and c.modelled_crossing_id is not null) as ch_nmodelled_accessible,
+    count(*) filter (where c.access_ch and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as ch_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_cm and c.barrier_status in ('BARRIER', 'POTENTIAL')) as cm_nbarriers_onhabitat,
     count(*) filter (where c.habitat_cm and c.modelled_crossing_id is not null) as cm_nmodelled_onhabitat,
     count(*) filter (where c.habitat_cm and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as cm_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_cm and c.barrier_status in ('BARRIER', 'POTENTIAL')) as cm_nbarriers_accessible,
+    count(*) filter (where c.access_cm and c.modelled_crossing_id is not null) as cm_nmodelled_accessible,
+    count(*) filter (where c.access_cm and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as cm_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_co and c.barrier_status in ('BARRIER', 'POTENTIAL')) as co_nbarriers_onhabitat,
     count(*) filter (where c.habitat_co and c.modelled_crossing_id is not null) as co_nmodelled_onhabitat,
     count(*) filter (where c.habitat_co and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as co_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_co and c.barrier_status in ('BARRIER', 'POTENTIAL')) as co_nbarriers_accessible,
+    count(*) filter (where c.access_co and c.modelled_crossing_id is not null) as co_nmodelled_accessible,
+    count(*) filter (where c.access_co and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as co_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_pk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as pk_nbarriers_onhabitat,
     count(*) filter (where c.habitat_pk and c.modelled_crossing_id is not null) as pk_nmodelled_onhabitat,
     count(*) filter (where c.habitat_pk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as pk_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_pk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as pk_nbarriers_accessible,
+    count(*) filter (where c.access_pk and c.modelled_crossing_id is not null) as pk_nmodelled_accessible,
+    count(*) filter (where c.access_pk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as pk_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_sk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as sk_nbarriers_onhabitat,
     count(*) filter (where c.habitat_sk and c.modelled_crossing_id is not null) as sk_nmodelled_onhabitat,
     count(*) filter (where c.habitat_sk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as sk_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_sk and c.barrier_status in ('BARRIER', 'POTENTIAL')) as sk_nbarriers_accessible,
+    count(*) filter (where c.access_sk and c.modelled_crossing_id is not null) as sk_nmodelled_accessible,
+    count(*) filter (where c.access_sk and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as sk_nmodelled_accessible_assessed,
 
     count(*) filter (where c.habitat_st and c.barrier_status in ('BARRIER', 'POTENTIAL')) as st_nbarriers_onhabitat,
     count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null) as st_nmodelled_onhabitat,
-    count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_onhabitat_assessed
+    count(*) filter (where c.habitat_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_onhabitat_assessed,
+    count(*) filter (where c.access_st and c.barrier_status in ('BARRIER', 'POTENTIAL')) as st_nbarriers_accessible,
+    count(*) filter (where c.access_st and c.modelled_crossing_id is not null) as st_nmodelled_accessible,
+    count(*) filter (where c.access_st and c.modelled_crossing_id is not null and c.stream_crossing_id is not null) as st_nmodelled_accessible_assessed
   from crossings_habitat c
   group by c.watershed_group_code
 ),
@@ -890,6 +970,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 2) as ch_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b), 2) as ch_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_ch_access_b + b.length_naturallyaccessible_model_ch_access_b) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0)),2),0) as ch_naturallyaccessible_pct_connected,
+  round(coalesce(h.ch_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch), 0), 3) as ch_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_ch + b.length_naturallyaccessible_model_ch) / nullif(b.length_total, 0), 4) as ch_naturallyaccessible_pct_of_total,
+  coalesce(h.ch_nmodelled_accessible, 0) as ch_naturallyaccessible_nmodelled,
+  coalesce(h.ch_nmodelled_accessible_assessed, 0) as ch_naturallyaccessible_nmodelled_assessed,
+  round(h.ch_nmodelled_accessible_assessed::numeric / nullif(h.ch_nmodelled_accessible, 0), 2) as ch_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch)), 2) as ch_spawningrearing_km_total,
   round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b)), 2) as ch_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_ch_access_b + length_spawningrearing_obsrvd_ch_access_b) / nullif((length_spawningrearing_obsrvd_ch + length_spawningrearing_model_ch), 0)),2),0) as ch_spawningrearing_pct_connected,
@@ -915,6 +1000,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 2) as cm_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_cm_access_b + b.length_naturallyaccessible_model_cm_access_b), 2) as cm_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_cm_access_b + b.length_naturallyaccessible_model_cm_access_b) / nullif((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 0)),2),0) as cm_naturallyaccessible_pct_connected,
+  round(coalesce(h.cm_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm), 0), 3) as cm_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_cm + b.length_naturallyaccessible_model_cm) / nullif(b.length_total, 0), 4) as cm_naturallyaccessible_pct_of_total,
+  coalesce(h.cm_nmodelled_accessible, 0) as cm_naturallyaccessible_nmodelled,
+  coalesce(h.cm_nmodelled_accessible_assessed, 0) as cm_naturallyaccessible_nmodelled_assessed,
+  round(h.cm_nmodelled_accessible_assessed::numeric / nullif(h.cm_nmodelled_accessible, 0), 2) as cm_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_cm + length_spawningrearing_model_cm)), 2) as cm_spawningrearing_km_total,
   round(((length_spawningrearing_model_cm_access_b + length_spawningrearing_obsrvd_cm_access_b)), 2) as cm_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_cm_access_b + length_spawningrearing_obsrvd_cm_access_b) / nullif((length_spawningrearing_obsrvd_cm + length_spawningrearing_model_cm), 0)),2),0) as cm_spawningrearing_pct_connected,
@@ -940,6 +1030,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 2) as co_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b), 2) as co_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_co_access_b + b.length_naturallyaccessible_model_co_access_b) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0)),2),0) as co_naturallyaccessible_pct_connected,
+  round(coalesce(h.co_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co), 0), 3) as co_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_co + b.length_naturallyaccessible_model_co) / nullif(b.length_total, 0), 4) as co_naturallyaccessible_pct_of_total,
+  coalesce(h.co_nmodelled_accessible, 0) as co_naturallyaccessible_nmodelled,
+  coalesce(h.co_nmodelled_accessible_assessed, 0) as co_naturallyaccessible_nmodelled_assessed,
+  round(h.co_nmodelled_accessible_assessed::numeric / nullif(h.co_nmodelled_accessible, 0), 2) as co_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co)), 2) as co_spawningrearing_km_total,
   round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b)), 2) as co_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_co_access_b + length_spawningrearing_obsrvd_co_access_b) / nullif((length_spawningrearing_obsrvd_co + length_spawningrearing_model_co), 0)),2),0) as co_spawningrearing_pct_connected,
@@ -965,6 +1060,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 2) as pk_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_pk_access_b + b.length_naturallyaccessible_model_pk_access_b), 2) as pk_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_pk_access_b + b.length_naturallyaccessible_model_pk_access_b) / nullif((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 0)),2),0) as pk_naturallyaccessible_pct_connected,
+  round(coalesce(h.pk_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk), 0), 3) as pk_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_pk + b.length_naturallyaccessible_model_pk) / nullif(b.length_total, 0), 4) as pk_naturallyaccessible_pct_of_total,
+  coalesce(h.pk_nmodelled_accessible, 0) as pk_naturallyaccessible_nmodelled,
+  coalesce(h.pk_nmodelled_accessible_assessed, 0) as pk_naturallyaccessible_nmodelled_assessed,
+  round(h.pk_nmodelled_accessible_assessed::numeric / nullif(h.pk_nmodelled_accessible, 0), 2) as pk_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_pk + length_spawningrearing_model_pk)), 2) as pk_spawningrearing_km_total,
   round(((length_spawningrearing_model_pk_access_b + length_spawningrearing_obsrvd_pk_access_b)), 2) as pk_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_pk_access_b + length_spawningrearing_obsrvd_pk_access_b) / nullif((length_spawningrearing_obsrvd_pk + length_spawningrearing_model_pk), 0)),2),0) as pk_spawningrearing_pct_connected,
@@ -990,6 +1090,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 2) as sk_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_sk_access_b + b.length_naturallyaccessible_model_sk_access_b), 2) as sk_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_sk_access_b + b.length_naturallyaccessible_model_sk_access_b) / nullif((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 0)),2),0) as sk_naturallyaccessible_pct_connected,
+  round(coalesce(h.sk_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk), 0), 3) as sk_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_sk + b.length_naturallyaccessible_model_sk) / nullif(b.length_total, 0), 4) as sk_naturallyaccessible_pct_of_total,
+  coalesce(h.sk_nmodelled_accessible, 0) as sk_naturallyaccessible_nmodelled,
+  coalesce(h.sk_nmodelled_accessible_assessed, 0) as sk_naturallyaccessible_nmodelled_assessed,
+  round(h.sk_nmodelled_accessible_assessed::numeric / nullif(h.sk_nmodelled_accessible, 0), 2) as sk_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_sk + length_spawningrearing_model_sk)), 2) as sk_spawningrearing_km_total,
   round(((length_spawningrearing_model_sk_access_b + length_spawningrearing_obsrvd_sk_access_b)), 2) as sk_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_sk_access_b + length_spawningrearing_obsrvd_sk_access_b) / nullif((length_spawningrearing_obsrvd_sk + length_spawningrearing_model_sk), 0)),2),0) as sk_spawningrearing_pct_connected,
@@ -1015,6 +1120,11 @@ SELECT
   round((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 2) as st_naturallyaccessible_km_total,
   round((b.length_naturallyaccessible_obsrvd_st_access_b + b.length_naturallyaccessible_model_st_access_b), 2) as st_naturallyaccessible_km_connected,
   coalesce(round(((b.length_naturallyaccessible_obsrvd_st_access_b + b.length_naturallyaccessible_model_st_access_b) / nullif((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 0)),2),0) as st_naturallyaccessible_pct_connected,
+  round(coalesce(h.st_nbarriers_accessible, 0) / nullif((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st), 0), 3) as st_naturallyaccessible_nbarriers_per_km,
+  round((b.length_naturallyaccessible_obsrvd_st + b.length_naturallyaccessible_model_st) / nullif(b.length_total, 0), 4) as st_naturallyaccessible_pct_of_total,
+  coalesce(h.st_nmodelled_accessible, 0) as st_naturallyaccessible_nmodelled,
+  coalesce(h.st_nmodelled_accessible_assessed, 0) as st_naturallyaccessible_nmodelled_assessed,
+  round(h.st_nmodelled_accessible_assessed::numeric / nullif(h.st_nmodelled_accessible, 0), 2) as st_naturallyaccessible_pct_modelled_assessed,
   round(((length_spawningrearing_obsrvd_st + length_spawningrearing_model_st)), 2) as st_spawningrearing_km_total,
   round(((length_spawningrearing_model_st_access_b + length_spawningrearing_obsrvd_st_access_b)), 2) as st_spawningrearing_km_connected,
   coalesce(round(((length_spawningrearing_model_st_access_b + length_spawningrearing_obsrvd_st_access_b) / nullif((length_spawningrearing_obsrvd_st + length_spawningrearing_model_st), 0)),2),0) as st_spawningrearing_pct_connected,
