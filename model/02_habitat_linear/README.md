@@ -38,12 +38,15 @@ Codes: 1 path from modelled habitat only, 2 paths from modelled and known habita
 
 The load runs in two steps after `streams_habitat_linear` is loaded:
 
-- `sql/load_streams_migration_01.sql` (province wide): for each species, habitat source and stream that the habitat
-  drains through, find the highest point on that stream that is on a path (`bcfishpass.streams_migration_bounds`).
-  Each habitat segment gives one such point on its own stream (the segment itself) and one on each parent stream
-  (the confluence of the tributary leading to it, taken from the segment's watershed code). Only the highest point
-  per stream is kept.
-- `sql/load_streams_migration_02.sql` (per watershed group): segments on each stream below its point are on the path.
+- `sql/load_streams_migration_01.sql` (province wide): builds two small staging tables:
+  - `bcfishpass.streams_migration_bounds`: for each species, habitat source and stream that the habitat drains through,
+    the highest point on that stream that is on a path. Each habitat segment gives one such point on its own stream
+    (its local code) and one on each parent stream (the confluence of the tributary leading to it, taken from the
+    segment's watershed code). Only the highest point per stream is kept.
+  - `bcfishpass.streams_migration_measures`: for each species, habitat source and blue line key with habitat, the
+    measure of the uppermost habitat segment.
+- `sql/load_streams_migration_02.sql` (per watershed group): segments below the point on their stream, or at or below
+  the measure on their blue line key, are on the path. These are the two tests `FWA_Downstream` applies.
 
 Re-running step 2 for a single watershed group is valid only if step 1 is current.
 

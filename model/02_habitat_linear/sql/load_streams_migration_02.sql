@@ -2,10 +2,9 @@
 -- migration paths, step 2 of 2 (per watershed group, after step 1)
 -- find the segments of watershed group :wsg that are on a migration path
 -- ---------------------------------------------------------------------------
--- A segment is on a path if, on its stream (wscode), it is below the bound
--- (lower local code), or it has the same local code as the bound, the same
--- blue line key and a measure at or below the bound's (the habitat segment
--- itself, and segments split from the same FWA segment below it).
+-- A segment is on a path if it is below the bound on its stream (lower local
+-- code than the bound for its wscode), or at or below the uppermost habitat on
+-- its blue line key (see step 1).
 -- The combined columns (salmon, salmon_st) come from the per-species results:
 -- the paths from several habitat sets are the union of the paths from each set.
 
@@ -29,6 +28,7 @@ insert into bcfishpass.streams_migration (
 )
 
 with on_path as (
+  -- below the bound on a stream the habitat drains through
   select
     b.species_code,
     b.source,
@@ -36,14 +36,17 @@ with on_path as (
   from bcfishpass.streams s
   inner join bcfishpass.streams_migration_bounds b on s.wscode_ltree = b.wscode
   where s.watershed_group_code = :'wsg'
-    and (
-      s.localcode_ltree < b.bound
-      or (
-        s.localcode_ltree = b.bound
-        and s.blue_line_key = b.blue_line_key
-        and s.downstream_route_measure <= b.measure
-      )
-    )
+    and s.localcode_ltree < b.bound
+  union all
+  -- at or below the uppermost habitat on the same blue line key
+  select
+    m.species_code,
+    m.source,
+    s.segmented_stream_id
+  from bcfishpass.streams s
+  inner join bcfishpass.streams_migration_measures m on s.blue_line_key = m.blue_line_key
+  where s.watershed_group_code = :'wsg'
+    and s.downstream_route_measure <= m.measure
 ),
 
 flags as (
