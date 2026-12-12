@@ -26,6 +26,11 @@ $PSQL -f sql/load_habitat_linear.sql
 # and load the mapping code table
 $PSQL -f sql/load_streams_mapping_code.sql
 
+# load migration paths (salmon/steelhead habitat to the ocean)
+# bounds are built province wide, then segments are loaded per watershed group
+$PSQL -f sql/load_streams_migration_01.sql
+parallel --halt now,fail=1 --no-run-if-empty $PSQL -f sql/load_streams_migration_02.sql -v wsg={1} ::: $WSGS
+
 # generate report of habitat length upstream of all crossings
 $PSQL -c "truncate bcfishpass.crossings_upstream_habitat"
 # load data in parallel
