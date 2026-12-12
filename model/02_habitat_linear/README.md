@@ -30,6 +30,24 @@ To add a new model, create a new file for the species of interest `sql/model_hab
 Stream known to support spawning/rearing can be noted in `bcfishpass/data/user_habitat_classification.csv` and will be coded as such in model output.
 
 
+## Migration paths
+
+`bcfishpass.streams_migration` holds the stream segments on the migration path from salmon and steelhead
+spawning/rearing habitat (modelled or known) to the ocean, per species and for any salmon / any salmon or steelhead.
+Codes: 1 path from modelled habitat only, 2 paths from modelled and known habitat, 3 path from known habitat only.
+
+The load runs in two steps after `streams_habitat_linear` is loaded:
+
+- `sql/load_streams_migration_01.sql` (province wide): for each species, habitat source and stream that the habitat
+  drains through, find the highest point on that stream that is on a path (`bcfishpass.streams_migration_bounds`).
+  Each habitat segment gives one such point on its own stream (the segment itself) and one on each parent stream
+  (the confluence of the tributary leading to it, taken from the segment's watershed code). Only the highest point
+  per stream is kept.
+- `sql/load_streams_migration_02.sql` (per watershed group): segments on each stream below its point are on the path.
+
+Re-running step 2 for a single watershed group is valid only if step 1 is current.
+
+
 ## Run the models
 
 	./habitat_linear.sh
