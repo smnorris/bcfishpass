@@ -103,7 +103,7 @@ WITH at_point AS
   ON s.linear_feature_id = s2.linear_feature_id
   left outer join bcfishpass.streams_access ac on s.segmented_stream_id = ac.segmented_stream_id
   WHERE a.watershed_group_code = :'wsg'
-  order by aggregated_crossings_id, s.linear_feature_id
+  order by aggregated_crossings_id, abs(s.downstream_route_measure - a.downstream_route_measure), s.linear_feature_id
 ),
 
 upstr_length_sum as
